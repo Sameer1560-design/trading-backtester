@@ -54,8 +54,6 @@ The crossover strategy slightly beat buy-and-hold with a little less drawdown wh
 
 ![Equity curve and drawdown](docs/reliance_sma_vs_buyhold.png)
 
-![Equity curve and drawdown](docs/reliance_sma_vs_buyhold.png)
-
 ## How it works
 
 1. **Signals**: a strategy returns a position for each day (1 = hold the stock, 0 = cash).
