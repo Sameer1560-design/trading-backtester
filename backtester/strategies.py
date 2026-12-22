@@ -19,3 +19,31 @@ def sma_crossover(prices: pd.DataFrame, short_window: int = 20, long_window: int
     position[long_ma.isna()] = 0  # not enough history yet
     position.name = "position"
     return position
+
+
+def rsi(close: pd.Series, period: int = 14) -> pd.Series:
+    """Relative Strength Index (Wilder's smoothing), from 0 to 100."""
+    change = close.diff()
+    gain = change.clip(lower=0)
+    loss = -change.clip(upper=0)
+    avg_gain = gain.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1 / period, min_periods=period, adjust=False).mean()
+    return 100 - 100 / (1 + avg_gain / avg_loss)
+
+
+def rsi_reversion(prices: pd.DataFrame, period: int = 14,
+                  oversold: float = 30, exit_level: float = 50) -> pd.Series:
+    """Buy when RSI drops below `oversold`; sell when it rises above `exit_level`.
+
+    Between the two levels the previous position is kept.
+    """
+    if oversold >= exit_level:
+        raise ValueError("oversold must be below exit_level")
+
+    r = rsi(prices["Close"], period)
+    signal = pd.Series(index=prices.index, dtype=float)
+    signal[r < oversold] = 1
+    signal[r > exit_level] = 0
+    position = signal.ffill().fillna(0).astype(int)
+    position.name = "position"
+    return position

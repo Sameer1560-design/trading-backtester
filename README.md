@@ -5,7 +5,7 @@ A Python tool for testing trading strategies on historical stock prices. It down
 ## Features
 
 - **Price data loader**: downloads daily prices from Yahoo Finance (via `yfinance`) and caches them as CSV
-- **Strategies**: moving-average (SMA) crossover
+- **Strategies**: moving-average (SMA) crossover, RSI mean reversion
 - **Backtest engine**: simulates positions with trading costs and avoids look-ahead bias
 - **Metrics**: total return, CAGR, maximum drawdown, Sharpe ratio, number of trades, time in market
 - **Benchmark**: compares every strategy with simple buy-and-hold
@@ -52,6 +52,8 @@ Reliance Industries (RELIANCE.NS), Jan 2022 to Dec 2024, starting capital 1,00,0
 
 The crossover strategy slightly beat buy-and-hold with a little less drawdown while invested about half the time. This is one stock over one period, so it says little about how the strategy would do elsewhere.
 
+The RSI mean-reversion strategy (14-day RSI, buy below 30, sell above 50) returned 6.14% with a much smaller maximum drawdown of -13.08% (Sharpe 0.30, 10 trades), while invested only 13.9% of the time.
+
 ![Equity curve and drawdown](docs/reliance_sma_vs_buyhold.png)
 
 ## How it works
@@ -79,7 +81,8 @@ tests/            # unit tests
 
 ## Roadmap
 
-- [ ] More strategies (RSI, breakout)
+- [x] RSI mean-reversion strategy
+- [ ] Breakout strategy
 - [x] Charts for the equity curve and drawdown
 - [ ] Command-line interface
 - [ ] Compare strategies across many stocks and periods

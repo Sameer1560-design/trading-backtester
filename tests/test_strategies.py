@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from backtester.strategies import sma_crossover
+from backtester.strategies import rsi, rsi_reversion, sma_crossover
 
 
 def make_prices(closes):
@@ -31,3 +31,26 @@ def test_invalid_windows_raise_error():
     prices = make_prices(list(range(1, 61)))
     with pytest.raises(ValueError):
         sma_crossover(prices, short_window=20, long_window=5)
+
+
+def test_rsi_is_100_when_prices_only_rise():
+    close = pd.Series(range(1, 41), dtype=float)
+    assert rsi(close).iloc[-1] == pytest.approx(100)
+
+
+def test_rsi_stays_between_0_and_100():
+    close = pd.Series([100, 102, 99, 101, 98, 103, 97, 104, 96, 105] * 5, dtype=float)
+    values = rsi(close).dropna()
+    assert ((values >= 0) & (values <= 100)).all()
+
+
+def test_rsi_reversion_buys_after_a_sharp_fall():
+    prices = make_prices(list(range(100, 130)) + list(range(130, 100, -1)))
+    position = rsi_reversion(prices)
+    assert position.iloc[-1] == 1
+
+
+def test_rsi_reversion_rejects_bad_levels():
+    prices = make_prices(list(range(1, 61)))
+    with pytest.raises(ValueError):
+        rsi_reversion(prices, oversold=60, exit_level=40)
