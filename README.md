@@ -41,3 +41,52 @@ print(benchmark.metrics)
 Reliance Industries (RELIANCE.NS), Jan 2022 to Dec 2024, starting capital 1,00,000, cost 0.1% per trade:
 
 | Metric | SMA crossover (20/50) | Buy and hold |
+|---|---|---|
+| Final value | 1,11,474 | 1,10,573 |
+| Total return | 11.47% | 10.57% |
+| CAGR | 3.77% | 3.49% |
+| Max drawdown | -23.48% | -24.46% |
+| Sharpe ratio | 0.32 | 0.26 |
+| Trades | 16 | 1 |
+| Time in market | 47% | 99.9% |
+
+The crossover strategy slightly beat buy-and-hold with a little less drawdown while invested about half the time. This is one stock over one period, so it says little about how the strategy would do elsewhere.
+
+## How it works
+
+1. **Signals**: a strategy returns a position for each day (1 = hold the stock, 0 = cash).
+2. **No look-ahead bias**: signals are calculated with a day's closing price, so the position only earns returns from the next day.
+3. **Costs**: every buy or sell is charged a cost (default 0.1% of the amount traded).
+4. **Metrics**: daily returns are compounded into an equity curve, from which the metrics are calculated.
+
+## Running the tests
+
+```bash
+python -m pytest -v
+```
+
+## Project structure
+
+```
+backtester/
+  data.py         # download and cache prices
+  strategies.py   # trading strategies
+  engine.py       # backtest simulation and metrics
+tests/            # unit tests
+```
+
+## Roadmap
+
+- [ ] More strategies (RSI, breakout)
+- [ ] Charts for the equity curve and drawdown
+- [ ] Command-line interface
+- [ ] Compare strategies across many stocks and periods
+- [ ] Walk-forward testing to reduce overfitting
+
+## Disclaimer
+
+This project is for learning and research only. It is not investment advice, and past performance does not predict future results.
+
+## License
+
+MIT
