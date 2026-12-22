@@ -52,6 +52,8 @@ Reliance Industries (RELIANCE.NS), Jan 2022 to Dec 2024, starting capital 1,00,0
 
 The crossover strategy slightly beat buy-and-hold with a little less drawdown while invested about half the time. This is one stock over one period, so it says little about how the strategy would do elsewhere.
 
+![Equity curve and drawdown](docs/reliance_sma_vs_buyhold.png)
+
 ## How it works
 
 1. **Signals**: a strategy returns a position for each day (1 = hold the stock, 0 = cash).
@@ -78,7 +80,7 @@ tests/            # unit tests
 ## Roadmap
 
 - [ ] More strategies (RSI, breakout)
-- [ ] Charts for the equity curve and drawdown
+- [x] Charts for the equity curve and drawdown
 - [ ] Command-line interface
 - [ ] Compare strategies across many stocks and periods
 - [ ] Walk-forward testing to reduce overfitting
