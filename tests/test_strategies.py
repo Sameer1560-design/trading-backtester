@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from backtester.strategies import rsi, rsi_reversion, sma_crossover
+from backtester.strategies import breakout, rsi, rsi_reversion, sma_crossover
 
 
 def make_prices(closes):
@@ -54,3 +54,27 @@ def test_rsi_reversion_rejects_bad_levels():
     prices = make_prices(list(range(1, 61)))
     with pytest.raises(ValueError):
         rsi_reversion(prices, oversold=60, exit_level=40)
+
+
+def test_breakout_buys_when_price_makes_new_highs():
+    prices = make_prices(list(range(100, 160)))
+    position = breakout(prices, entry_window=20, exit_window=10)
+    assert position.iloc[-1] == 1
+
+
+def test_breakout_sells_when_price_makes_new_lows():
+    prices = make_prices(list(range(100, 160)) + list(range(160, 120, -1)))
+    position = breakout(prices, entry_window=20, exit_window=10)
+    assert position.iloc[-1] == 0
+
+
+def test_breakout_holds_nothing_before_enough_history():
+    prices = make_prices(list(range(100, 160)))
+    position = breakout(prices, entry_window=20, exit_window=10)
+    assert (position.iloc[:20] == 0).all()
+
+
+def test_breakout_rejects_tiny_windows():
+    prices = make_prices(list(range(1, 61)))
+    with pytest.raises(ValueError):
+        breakout(prices, entry_window=1)

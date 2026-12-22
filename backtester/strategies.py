@@ -47,3 +47,25 @@ def rsi_reversion(prices: pd.DataFrame, period: int = 14,
     position = signal.ffill().fillna(0).astype(int)
     position.name = "position"
     return position
+
+
+def breakout(prices: pd.DataFrame, entry_window: int = 20, exit_window: int = 10) -> pd.Series:
+    """Channel breakout strategy.
+
+    Buy when the close rises above the highest close of the previous
+    `entry_window` days; sell when it falls below the lowest close of the
+    previous `exit_window` days. Between those events the position is kept.
+    """
+    if entry_window < 2 or exit_window < 2:
+        raise ValueError("entry_window and exit_window must be at least 2")
+
+    close = prices["Close"]
+    upper = close.rolling(entry_window).max().shift(1)
+    lower = close.rolling(exit_window).min().shift(1)
+
+    signal = pd.Series(index=prices.index, dtype=float)
+    signal[close > upper] = 1
+    signal[close < lower] = 0
+    position = signal.ffill().fillna(0).astype(int)
+    position.name = "position"
+    return position
