@@ -5,10 +5,12 @@ A Python tool for testing trading strategies on historical stock prices. It down
 ## Features
 
 - **Price data loader**: downloads daily prices from Yahoo Finance (via `yfinance`) and caches them as CSV
-- **Strategies**: moving-average (SMA) crossover, RSI mean reversion
+- **Strategies**: moving-average (SMA) crossover, RSI mean reversion, channel breakout
 - **Backtest engine**: simulates positions with trading costs and avoids look-ahead bias
 - **Metrics**: total return, CAGR, maximum drawdown, Sharpe ratio, number of trades, time in market
 - **Benchmark**: compares every strategy with simple buy-and-hold
+- **Charts**: equity curve and drawdown for any backtest
+- **Command line**: run a backtest or a multi-stock comparison with one command
 - **Tests**: unit tests with `pytest`
 
 ## Installation
@@ -22,6 +24,20 @@ pip install -r requirements.txt
 ```
 
 ## Usage
+
+### Command line
+
+```bash
+# One stock, one strategy (sma, rsi or breakout), with a chart
+python -m backtester --symbol RELIANCE.NS --strategy rsi --chart docs/reliance_rsi.png
+
+# Every strategy on several stocks, saved as a Markdown report
+python -m backtester.compare --symbols RELIANCE.NS TCS.NS INFY.NS HDFCBANK.NS ICICIBANK.NS --output docs/comparison.md
+```
+
+Options: `--start` and `--end` (dates as YYYY-MM-DD, default 2022-01-01 to 2025-01-01) and `--cost` (cost per trade, default 0.001 = 0.1%).
+
+### Python
 
 ```python
 from backtester.data import load_prices
@@ -56,9 +72,16 @@ The RSI mean-reversion strategy (14-day RSI, buy below 30, sell above 50) return
 
 ![Equity curve and drawdown](docs/reliance_sma_vs_buyhold.png)
 
+### Across several stocks
+
+`python -m backtester.compare` runs every strategy on several large NSE stocks and writes the results to [docs/comparison.md](docs/comparison.md), including how often each strategy beat buy-and-hold.
+
 ## How it works
 
 1. **Signals**: a strategy returns a position for each day (1 = hold the stock, 0 = cash).
+   - *SMA crossover*: hold while the 20-day average is above the 50-day average.
+   - *RSI mean reversion*: buy when the 14-day RSI falls below 30, sell when it rises above 50.
+   - *Channel breakout*: buy on a close above the previous 20-day high, sell on a close below the previous 10-day low.
 2. **No look-ahead bias**: signals are calculated with a day's closing price, so the position only earns returns from the next day.
 3. **Costs**: every buy or sell is charged a cost (default 0.1% of the amount traded).
 4. **Metrics**: daily returns are compounded into an equity curve, from which the metrics are calculated.
@@ -76,17 +99,23 @@ backtester/
   data.py         # download and cache prices
   strategies.py   # trading strategies
   engine.py       # backtest simulation and metrics
+  plots.py        # equity curve and drawdown charts
+  compare.py      # multi-stock strategy comparison
+  __main__.py     # command-line interface
+docs/             # charts and reports
 tests/            # unit tests
 ```
 
 ## Roadmap
 
 - [x] RSI mean-reversion strategy
-- [ ] Breakout strategy
+- [x] Channel breakout strategy
 - [x] Charts for the equity curve and drawdown
-- [ ] Command-line interface
-- [ ] Compare strategies across many stocks and periods
+- [x] Command-line interface
+- [x] Compare strategies across several stocks
 - [ ] Walk-forward testing to reduce overfitting
+- [ ] Position sizing and stop-losses
+- [ ] Parameter sensitivity analysis
 
 ## Disclaimer
 
