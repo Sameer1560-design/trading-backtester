@@ -76,6 +76,21 @@ The RSI mean-reversion strategy (14-day RSI, buy below 30, sell above 50) return
 
 `python -m backtester.compare` runs every strategy on several large NSE stocks and writes the results to [docs/comparison.md](docs/comparison.md), including how often each strategy beat buy-and-hold.
 
+Averages across Reliance, TCS, Infosys, HDFC Bank and ICICI Bank (Jan 2022 to Dec 2024, 0.1% cost per trade):
+
+| Strategy | Avg return | Avg max drawdown | Avg Sharpe | Time in market | Beat buy-and-hold |
+|---|---|---|---|---|---|
+| Buy and hold | 24.89% | -25.50% | 0.45 | 99.9% | – |
+| RSI mean reversion | 7.96% | -9.77% | 0.57 | 11.0% | 0 of 5 |
+| Channel breakout | 10.46% | -16.72% | 0.29 | 39.5% | 1 of 5 |
+| SMA crossover | 3.24% | -23.80% | 0.12 | 54.9% | 1 of 5 |
+
+What this shows:
+
+- **None of the strategies reliably beat buy-and-hold on return.** The SMA crossover's win on Reliance did not carry over to the other stocks, which is why a single-stock result should not be trusted.
+- **RSI mean reversion had the best risk-adjusted result** (highest Sharpe, smallest drawdown) while invested only about 11% of the time, but it earned far less in total.
+- Results depend heavily on the stock and the period. The next step is walk-forward testing and testing other periods before drawing conclusions.
+
 ## How it works
 
 1. **Signals**: a strategy returns a position for each day (1 = hold the stock, 0 = cash).
